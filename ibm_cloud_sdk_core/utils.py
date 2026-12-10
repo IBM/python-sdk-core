@@ -69,7 +69,8 @@ class GzipStream(io.RawIOBase):
         compressed = b''
 
         if (size < 0) or (len(self.buffer) < size):
-            for raw in self.uncompressed:
+            # Bound each input read even when the source has no line breaks.
+            while raw := self.uncompressed.read(io.DEFAULT_BUFFER_SIZE):
                 # We need to encode text like streams (e.g. TextIOWrapper) to bytes.
                 if isinstance(raw, str):
                     raw = raw.encode()
