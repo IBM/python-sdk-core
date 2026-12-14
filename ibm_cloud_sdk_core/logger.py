@@ -69,11 +69,12 @@ class LoggingFilter:
     redacted_tokens = "|".join(REDACTED_KEYWORDS)
     # Matches a single "Name: value" header, found either at the start of a line, directly after
     # an escaped newline (the 'http.client' debug output contains the literal characters "\r\n"),
-    # or after the "header: " prefix that 'http.client' adds to each received header.
+    # or after the prefixes used for individual headers and interim response header lists.
+    # Header lists contain bytes literals, whose opening quotes also mark header boundaries.
     # The value extends up to the next (real or escaped) line terminator.
     header_pattern = re.compile(
-        r"(?im)(?:^|(?<=\\n))"
-        r"(?P<prefix>header: )?"
+        r"""(?im)(?:^|(?<=\\n)|(?<=b')|(?<=b"))"""
+        r"""(?P<prefix>header: |headers: \[b['"])?"""
         r"(?P<name>[!#$%&'*+.^_`|~0-9A-Za-z-]+):[ \t]*"
         r"(?:(?!\\r\\n|\\n)[^\r\n])*"
     )

@@ -31,4 +31,4 @@ def setup_test_logger(level: int):
     # If debug logging is requested, then trigger HTTP message logging as well.
     if logger.isEnabledFor(logging.DEBUG):
         client.HTTPConnection.debuglevel = 1
-        client.print = lambda *args: logger.debug(LoggingFilter.filter_message(" ".join(args)))
+        client.print = lambda *args: logger.debug(LoggingFilter.filter_message(" ".join(map(str, args))))
