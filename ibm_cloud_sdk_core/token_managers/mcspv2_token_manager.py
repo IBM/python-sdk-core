@@ -15,7 +15,7 @@
 # limitations under the License.
 
 import json
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from ibm_cloud_sdk_core.logger import get_logger
 from ..private_helpers import _build_user_agent, _encode_path_values
