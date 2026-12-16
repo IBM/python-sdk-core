@@ -1,3 +1,10 @@
+## [3.28.3](https://github.com/IBM/python-sdk-core/compare/v3.28.2...v3.28.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* reject '.' and '..' path parameter values ([#260](https://github.com/IBM/python-sdk-core/issues/260)) ([d084ee3](https://github.com/IBM/python-sdk-core/commit/d084ee3fc1f9958a73e33741422eac86b11204df))
+
 ## [3.28.2](https://github.com/IBM/python-sdk-core/compare/v3.28.1...v3.28.2) (2026-11-06)
 
 
