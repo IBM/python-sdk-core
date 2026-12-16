@@ -174,6 +174,19 @@ def test_url_encoding():
     assert responses.calls[0].request.headers.get('Host') == 'alternatehost.ibm.com:443'
 
 
+@pytest.mark.parametrize('value', ['.', '..', b'.', b'..'])
+def test_url_encoding_rejects_dot_segments(value):
+    service = AnyServiceV1('2017-07-07', authenticator=NoAuthAuthenticator())
+    with pytest.raises(ValueError, match="Path parameter #2 must not be '.' or '..'"):
+        service.op_with_path_params('doc', value)
+    with pytest.raises(ValueError, match="Path parameter #1 must not be '.' or '..'"):
+        service.op_with_path_params(value, 'doc')
+
+
+def test_url_encoding_allows_other_dot_values():
+    assert AnyServiceV1.encode_path_vars('...', 'a.b', '%2e', 'a/..') == ['...', 'a.b', '%252e', 'a%2F..']
+
+
 @responses.activate
 def test_stream_json_response():
     service = AnyServiceV1('2017-07-07', authenticator=NoAuthAuthenticator())
