@@ -17,6 +17,7 @@
 
 import datetime
 import gzip
+import io
 import logging
 import os
 import random
@@ -363,3 +364,27 @@ def test_gzip_stream_zero_read_preserves_data():
     stream = GzipStream(source=b'foobar')
     assert stream.read(0) == b''
     assert gzip.decompress(stream.read()) == b'foobar'
+
+
+@pytest.mark.parametrize('chunk_size', [-1, 16384])
+def test_gzip_stream_reads_newline_free_input_in_chunks(chunk_size):
+    bytes_read = []
+
+    class TrackingReader(io.BufferedReader):
+        def read(self, size=-1):
+            raw = super().read(size)
+            bytes_read.append(len(raw))
+            return raw
+
+        def readline(self, size=-1):
+            raw = super().readline(size)
+            bytes_read.append(len(raw))
+            return raw
+
+    payload = b'x' * (16 * io.DEFAULT_BUFFER_SIZE)
+    with TrackingReader(io.BytesIO(payload)) as source:
+        stream = GzipStream(source)
+        compressed = b''.join(iter(lambda: stream.read(chunk_size), b''))
+
+    assert gzip.decompress(compressed) == payload
+    assert max(bytes_read) <= io.DEFAULT_BUFFER_SIZE
