@@ -42,7 +42,7 @@ from .utils import (
     strip_extra_slashes,
     GzipStream,
 )
-from .private_helpers import _build_user_agent
+from .private_helpers import _build_user_agent, _encode_path_values
 from .logger import (
     get_logger,
     LoggingFilter,
@@ -484,8 +484,11 @@ class BaseService:
 
         Returns:
             A list of encoded strings that are safe to substitute into a URL path.
+
+        Raises:
+            ValueError: If any value is "." or "..".
         """
-        return (requests.utils.quote(x, safe='') for x in args)
+        return _encode_path_values(*args)
 
     # The methods below are kept for compatibility and should be removed
     # in the next major release.

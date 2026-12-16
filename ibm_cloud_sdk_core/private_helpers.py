@@ -16,6 +16,10 @@
 # from ibm_cloud_sdk_core.authenticators import Authenticator
 
 import platform
+from typing import List
+
+import requests
+
 from .version import __version__
 
 SDK_NAME = 'ibm-python-sdk-core'
@@ -32,3 +36,18 @@ def _build_user_agent(component: str = None) -> str:
     if component is not None:
         sub_component = '/{0}'.format(component)
     return '{0}{1}-{2} {3}'.format(SDK_NAME, sub_component, __version__, _get_system_info())
+
+
+def _encode_path_values(*args: str) -> List[str]:
+    """Percent-encode values to be substituted into a URL path.
+
+    Raises:
+        ValueError: If any value is "." or "..". These are not altered by
+            percent-encoding but are removed by URL normalization, which would
+            silently send the request to a different resource.
+    """
+    for i, x in enumerate(args, start=1):
+        # Compare str with str and bytes with bytes, so "python -b" raises no BytesWarning.
+        if x in (('.', '..') if isinstance(x, str) else (b'.', b'..')):
+            raise ValueError(f"Path parameter #{i} must not be '.' or '..'")
+    return [requests.utils.quote(x, safe='') for x in args]

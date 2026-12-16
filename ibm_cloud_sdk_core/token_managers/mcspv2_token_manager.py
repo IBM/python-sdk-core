@@ -15,11 +15,10 @@
 # limitations under the License.
 
 import json
-from typing import Dict, List, Optional
-import requests
+from typing import Dict, Optional
 
 from ibm_cloud_sdk_core.logger import get_logger
-from ..private_helpers import _build_user_agent
+from ..private_helpers import _build_user_agent, _encode_path_values
 from .jwt_token_manager import JWTTokenManager
 
 logger = get_logger()
@@ -138,7 +137,7 @@ class MCSPV2TokenManager(JWTTokenManager):
         request_headers.update(required_headers)
 
         # Compute the request URL.
-        path_param_values = self._encode_path_vars(self.scope_collection_type, self.scope_id)
+        path_param_values = _encode_path_values(self.scope_collection_type, self.scope_id)
         path_params = dict(zip(self._path_param_names, path_param_values))
         request_url = self.url + self.OPERATION_PATH.format(**path_params)
 
@@ -168,17 +167,6 @@ class MCSPV2TokenManager(JWTTokenManager):
         )
         logger.debug('Returned from MCSP v2 token service operation')
         return response
-
-    def _encode_path_vars(self, *args: str) -> List[str]:
-        """Encode path variables to be substituted into a URL path.
-
-        Arguments:
-            args: A list of strings to be URL path encoded
-
-        Returns:
-            A list of encoded strings that are safe to substitute into a URL path.
-        """
-        return (requests.utils.quote(x, safe='') for x in args)
 
     def bool_to_string(self, value: bool) -> str:
         """Convert a boolean value to string."""

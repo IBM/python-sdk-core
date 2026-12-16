@@ -380,6 +380,21 @@ def test_request_token():
 
 
 @responses.activate
+@pytest.mark.parametrize('scope_id', ['.', '..'])
+def test_request_token_rejects_dot_segment_scope_id(scope_id):
+    token_manager = MCSPV2TokenManager(
+        apikey=MOCK_APIKEY,
+        url=MOCK_URL,
+        scope_collection_type=MOCK_SCOPE_COLLECTION_TYPE,
+        scope_id=scope_id,
+        disable_ssl_verification=True,
+    )
+    with pytest.raises(ValueError, match="Path parameter #2 must not be"):
+        token_manager.get_token()
+    assert len(responses.calls) == 0
+
+
+@responses.activate
 def test_request_token_unsuccessful():
     response = """{
         "errorCode": "BXNIM0415E",
